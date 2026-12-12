@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Midhun's 2026 Wrapped</title>
+<meta name="description" content="Midhun Suresh — 2026 Year in Review. The year of the pivot: Python backend to DevOps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; background:#0a0a0a; font-family:'Space Grotesk',system-ui,sans-serif; color:#fff; }
+  #stage { position:fixed; inset:0; }
+  .slide {
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+    padding:9vh 8vw 12vh; opacity:0; pointer-events:none; transform:scale(1.04);
+    transition:opacity .55s ease, transform .55s ease; overflow:hidden;
+  }
+  .slide.active { opacity:1; pointer-events:auto; transform:scale(1); }
+  .slide::before {
+    content:""; position:absolute; width:130vmax; height:130vmax; border-radius:50%;
+    right:-55vmax; top:-55vmax; background:rgba(255,255,255,.08);
+  }
+  .slide::after {
+    content:""; position:absolute; width:70vmax; height:70vmax; border-radius:50%;
+    left:-35vmax; bottom:-40vmax; background:rgba(0,0,0,.18);
+  }
+  .inner { position:relative; z-index:2; max-width:900px; }
+  .kicker { font-size:clamp(.8rem,2.4vw,1rem); font-weight:700; letter-spacing:.35em; text-transform:uppercase; opacity:.85; margin-bottom:1.2rem; }
+  h1,h2 { font-family:'Archivo',sans-serif; font-weight:900; line-height:.95; letter-spacing:-.02em; }
+  h1 { font-size:clamp(3.2rem,13vw,8.5rem); }
+  h2 { font-size:clamp(2.4rem,9vw,5.5rem); }
+  .big-num { font-family:'Archivo',sans-serif; font-weight:900; font-size:clamp(6rem,26vw,15rem); line-height:.9; letter-spacing:-.03em; }
+  p.lead { font-size:clamp(1.1rem,3.6vw,1.6rem); line-height:1.45; margin-top:1.4rem; max-width:34ch; font-weight:500; }
+  .accent { font-style:italic; }
+  ul.ticks { list-style:none; margin-top:1.6rem; display:grid; gap:.9rem; }
+  ul.ticks li { font-size:clamp(1rem,3.4vw,1.45rem); font-weight:500; display:flex; gap:.7rem; align-items:baseline; }
+  ul.ticks li::before { content:"▸"; font-weight:900; }
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:2rem; max-width:640px; }
+  .stat { background:rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.25); border-radius:20px; padding:1.1rem 1.2rem; }
+  .stat b { font-family:'Archivo',sans-serif; font-weight:900; font-size:clamp(1.9rem,7vw,3rem); display:block; line-height:1; }
+  .stat span { font-size:.95rem; opacity:.9; }
+  .pill { display:inline-block; margin-top:1.6rem; padding:.55rem 1.1rem; border:2px solid #fff; border-radius:999px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; }
+  /* slide themes */
+  .t-green  { background:linear-gradient(150deg,#1db954,#0d5c2e); }
+  .t-purple { background:linear-gradient(150deg,#7b2ff7,#2a0a5e); }
+  .t-orange { background:linear-gradient(150deg,#ff7a18,#b33c00); }
+  .t-pink   { background:linear-gradient(150deg,#ff2e88,#7a0c3f); }
+  .t-blue   { background:linear-gradient(150deg,#0f7bff,#062a63); }
+  .t-teal   { background:linear-gradient(150deg,#00c2a8,#04544a); }
+  .t-yellow { background:linear-gradient(150deg,#ffd60a,#b8860b); color:#1a1400; }
+  .t-yellow .stat { background:rgba(255,255,255,.35); border-color:rgba(0,0,0,.25); }
+  .t-yellow .pill { border-color:#1a1400; }
+  .t-black  { background:radial-gradient(120% 120% at 80% 0%,#2b2b3a 0%,#0a0a0a 60%); }
+  /* progress bars */
+  #bars { position:fixed; top:14px; left:14px; right:14px; display:flex; gap:6px; z-index:10; }
+  .bar { flex:1; height:4px; border-radius:99px; background:rgba(255,255,255,.3); overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:#fff; border-radius:99px; }
+  .bar.done i { width:100%; }
+  .bar.now i { animation:fill 7s linear forwards; }
+  @keyframes fill { from{width:0} to{width:100%} }
+  #hint { position:fixed; bottom:22px; left:0; right:0; text-align:center; z-index:10;
+          font-size:.85rem; letter-spacing:.25em; text-transform:uppercase; opacity:.75; font-weight:700; }
+  .nav { position:fixed; top:0; bottom:0; width:32%; z-index:9; cursor:pointer; }
+  #prev { left:0; } #next { right:0; }
+  .reveal > * { opacity:0; transform:translateY(26px); }
+  .slide.active .reveal > * { animation:up .7s cubic-bezier(.2,.8,.2,1) forwards; }
+  .slide.active .reveal > *:nth-child(2){animation-delay:.12s}
+  .slide.active .reveal > *:nth-child(3){animation-delay:.24s}
+  .slide.active .reveal > *:nth-child(4){animation-delay:.36s}
+  .slide.active .reveal > *:nth-child(5){animation-delay:.48s}
+  @keyframes up { to{opacity:1; transform:none} }
+  a { color:inherit; }
+  @media (prefers-reduced-motion: reduce){
+    .bar.now i{animation:none; width:100%}
+    .reveal>*{opacity:1; transform:none}
+    .slide{transition:none}
+  }
+</style>
+</head>
+<body>
+<div id="bars"></div>
+<div id="stage">
+
+  <section class="slide t-green">
+    <div class="inner reveal">
+      <div class="kicker">Midhun Suresh · Kerala, India</div>
+      <h1>2026<br>WRAPPED</h1>
+      <p class="lead">The year of the <span class="accent">pivot</span> — from Python backend to DevOps, one bold move at a time.</p>
+      <span class="pill">Tap to play ▶</span>
+    </div>
+  </section>
+
+  <section class="slide t-purple">
+    <div class="inner reveal">
+      <div class="kicker">Your top genre</div>
+      <h2>Backend<br>Engineering</h2>
+      <p class="lead">3+ years of Django, FastAPI and PostgreSQL. ERP modules and REST APIs shipped end to end at Easy Business — models, APIs, and the business logic behind them.</p>
+    </div>
+  </section>
+
+  <section class="slide t-orange">
+    <div class="inner reveal">
+      <div class="kicker">The plot twist</div>
+      <h2>New track:<br>DevOps</h2>
+      <p class="lead">September 2026 — joined IPSR Solutions, Kochi as a DevOps Intern. Linux administration, Ansible automation, OpenShift Virtualization. RHCE class in progress.</p>
+      <span class="pill">Level up unlocked</span>
+    </div>
+  </section>
+
+  <section class="slide t-pink">
+    <div class="inner reveal">
+      <div class="kicker">Applications sent</div>
+      <div class="big-num">64+</div>
+      <p class="lead">Python Backend and DevOps roles across Naukri, LinkedIn, Indeed and company sites — every single one tailored, none skipped. The job hunt had a deadline, a milestone plan, and zero shortcuts.</p>
+    </div>
+  </section>
+
+  <section class="slide t-blue">
+    <div class="inner reveal">
+      <div class="kicker">Built this year</div>
+      <h2>Side quests,<br>shipped</h2>
+      <ul class="ticks">
+        <li><b>CardVault</b>&nbsp;— a secure Android card wallet with encrypted backup</li>
+        <li><b>Countdown Lock Screen</b>&nbsp;— my biggest deadline, on my home screen</li>
+        <li><b>Gold Price Tracker</b>&nbsp;— live gold &amp; silver rates for India</li>
+        <li><b>Telegram Quiz Bot</b>&nbsp;— 25 questions, 20 seconds each</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide t-teal">
+    <div class="inner reveal">
+      <div class="kicker">Skills unlocked</div>
+      <h2>New sounds<br>in the mix</h2>
+      <ul class="ticks">
+        <li>Ansible playbooks &amp; ad-hoc automation</li>
+        <li>OpenShift Virtualization with virtctl</li>
+        <li>Linux system administration</li>
+        <li>SSH keys, inventories &amp; server wrangling</li>
+      </ul>
+      <span class="pill">Red Hat webinar certified · Oct 2026</span>
+    </div>
+  </section>
+
+  <section class="slide t-yellow">
+    <div class="inner reveal">
+      <div class="kicker">2026 by the numbers</div>
+      <h2>The stats</h2>
+      <div class="stats">
+        <div class="stat"><b>3+</b><span>years of backend experience</span></div>
+        <div class="stat"><b>64+</b><span>job applications sent</span></div>
+        <div class="stat"><b>15+</b><span>public GitHub repositories</span></div>
+        <div class="stat"><b>2</b><span>career tracks, one engineer</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide t-purple">
+    <div class="inner reveal">
+      <div class="kicker">Deep cuts</div>
+      <h2>Only real ones<br>remember</h2>
+      <ul class="ticks">
+        <li>The great Crocs size mystery — M9 is not UK 9</li>
+        <li>A Tatkal waitlist dash at 11 AM sharp</li>
+        <li>Picking the perfect upper-berth bus seat like a science</li>
+        <li>A GitHub profile glow-up, API key and all</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide t-green">
+    <div class="inner reveal">
+      <div class="kicker">Your 2026 aura</div>
+      <h2>Immediate<br>joiner energy</h2>
+      <p class="lead">Willing to relocate anywhere. Kochi, Bengaluru, Hyderabad or remote — the next chapter just needs a start date.</p>
+    </div>
+  </section>
+
+  <section class="slide t-black">
+    <div class="inner reveal">
+      <div class="kicker">Coming in 2027</div>
+      <h2>The next<br>album</h2>
+      <ul class="ticks">
+        <li>Land the Python Backend / DevOps role</li>
+        <li>RHCE certification</li>
+        <li>CardVault on the Play Store</li>
+        <li>Keep building in public</li>
+      </ul>
+      <p class="lead">Thanks for listening. 🎧<br>
+      <a href="https://github.com/Midhun455">github.com/Midhun455</a> ·
+      <a href="https://www.linkedin.com/in/midhunsuresh">LinkedIn</a></p>
+    </div>
+  </section>
+
+</div>
+<div id="prev" class="nav" aria-label="Previous"></div>
+<div id="next" class="nav" aria-label="Next"></div>
+<div id="hint">Tap · Swipe · Arrow keys</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const barsEl = document.getElementById('bars');
+  slides.forEach(() => {
+    const b = document.createElement('div');
+    b.className = 'bar'; b.innerHTML = '<i></i>';
+    barsEl.appendChild(b);
+  });
+  const bars = [...barsEl.children];
+  let i = 0, timer = null;
+  const DURATION = 7000;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    bars.forEach((b, k) => {
+      b.classList.toggle('done', k < i);
+      b.classList.remove('now');
+      if (k === i) { void b.offsetWidth; b.classList.add('now'); }
+    });
+    document.getElementById('hint').style.opacity = i === slides.length - 1 ? 0 : .75;
+    clearTimeout(timer);
+    if (i < slides.length - 1) timer = setTimeout(() => show(i + 1), DURATION);
+  }
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('prev').onclick = () => show(i - 1);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  let x0 = null;
+  addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, {passive:true});
+  show(0);
+</script>
+</body>
+</html>
